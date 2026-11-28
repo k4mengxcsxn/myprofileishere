@@ -10,8 +10,7 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  /* Đổi ảnh nền ở đây, ví dụ: url('bg.jpg') */
-  --bg-image:radial-gradient(120% 80% at 70% 0%,#4a4a4d 0%,#1d1d20 55%,#0b0b0c 100%);
+    --bg-image:radial-gradient(120% 80% at 70% 0%,#4a4a4d 0%,#1d1d20 55%,#0b0b0c 100%);
   --ink:#fff;--muted:rgba(255,255,255,.6);--glass:rgba(255,255,255,.13);--edge:rgba(255,255,255,.16);
 }
 html,body{min-height:100dvh}
@@ -166,7 +165,7 @@ const $=id=>document.getElementById(id);
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-/* Music */
+  
 let scw=null,ready=false,want=false,dur=0,muted=false;
 const play=$('play');
 function setPlaying(on){play.setAttribute('aria-pressed',on);play.setAttribute('aria-label',on?'Tạm dừng nhạc':'Phát nhạc')}
@@ -207,7 +206,7 @@ $('mute').addEventListener('click',e=>{
   if(ready)scw.setVolume(muted?0:60);
 });
 
-/* Bộ đếm realtime (countapi.mileshilliard.com): lượt xem + lượt thích */
+  
 const CA='https://countapi.mileshilliard.com/api/v1',KEY='kame-k4mengxcsxn';
 const num=n=>Number(n).toLocaleString('vi-VN');
 async function ca(op,k){
@@ -233,7 +232,7 @@ like.addEventListener('click',async()=>{
   if(v!==null)showLikes(v);
 });
 
-/* Enter */
+
 function enter(){
   $('gate').classList.add('gone');$('stage').classList.add('on');
   initSC();want=true;setPlaying(true);
@@ -241,28 +240,28 @@ function enter(){
 }
 $('gate').addEventListener('click',enter);
 
-/* Ripple */
+
 if(!reduceMotion)document.addEventListener('click',e=>{
   const r=document.createElement('div');r.className='ripple';
   r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';
   document.body.appendChild(r);setTimeout(()=>r.remove(),500);
 });
 
-/* Clock */
+
 const p2=n=>String(n).padStart(2,'0');
 function tick(){const d=new Date();$('clock').textContent=`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`}
 tick();setInterval(tick,1000);
 
-/* GoatCounter: thống kê chi tiết trong dashboard */
+
 const GC_CODE='k4mengxcsxn';
 const g=document.createElement('script');
 g.async=true;g.src='https://gc.zgo.at/count.js';
 g.dataset.goatcounter=`https://${GC_CODE}.goatcounter.com/count`;
 document.head.appendChild(g);
 
-/* Discord (Lanyard) */
+
 const ID='1216226389582282842';
-const LABELS={online:'Đang online',idle:'Đang vắng mặt',dnd:'Đừng làm phiền',offline:'Offline'};
+const LABELS={online:'Online',idle:'Idle',dnd:'do not disturb',offline:'offline'};
 function setStatus(d){
   const u=d&&d.discord_user;
   if(u&&u.avatar)$('dcAvatar').src=`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith('a_')?'gif':'png'}?size=128`;
