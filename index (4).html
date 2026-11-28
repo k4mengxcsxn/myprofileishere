@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>kame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Pixelify+Sans:wght@700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Đổi ảnh nền ở đây, ví dụ: url('bg.jpg') */
+  --bg-image:radial-gradient(120% 80% at 70% 0%,#4a4a4d 0%,#1d1d20 55%,#0b0b0c 100%);
+  --ink:#fff;--muted:rgba(255,255,255,.6);--glass:rgba(255,255,255,.13);--edge:rgba(255,255,255,.16);
+}
+html,body{min-height:100dvh}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background:#0b0b0c;line-height:1.4}
+.bg{position:fixed;inset:0;z-index:0;background:var(--bg-image) center/cover no-repeat;filter:grayscale(1)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.gate{
+  position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(14px);font-size:20px;font-weight:600;
+  transition:opacity .6s,visibility .6s;
+}
+.gate.gone{opacity:0;visibility:hidden}
+
+.stage{
+  position:relative;z-index:1;min-height:100dvh;width:min(420px,100% - 32px);margin:0 auto;
+  display:flex;flex-direction:column;justify-content:center;gap:12px;padding:28px 0;
+  visibility:hidden;
+}
+.stage.on{visibility:visible}
+
+.glass{
+  background:var(--glass);border:1px solid var(--edge);
+  backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border-radius:26px;
+}
+.on .card{animation:enter .7s cubic-bezier(.22,1,.36,1) both}
+.on .music,.on .top{animation:enter .7s .15s cubic-bezier(.22,1,.36,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+
+.top{display:flex;gap:10px}
+.round{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.round svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#like[aria-pressed="true"] svg{fill:#fff}
+
+.card{padding:0 18px 18px;margin-top:52px}
+.avatar{width:112px;height:112px;border-radius:50%;object-fit:cover;display:block;margin:-52px 0 10px -6px;box-shadow:0 0 0 4px rgba(255,255,255,.2)}
+.name{font-family:'Pixelify Sans',monospace;font-size:42px;font-weight:700;line-height:1.1;text-shadow:0 0 18px rgba(255,255,255,.55)}
+.role{font-size:13px;color:var(--muted);margin-top:2px}
+.bio{font-size:14px;color:var(--muted);margin:8px 0 14px}
+
+.dc{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;background:rgba(0,0,0,.18);border:1px solid var(--edge)}
+.dc .pic{position:relative;flex-shrink:0}
+.dc img{width:46px;height:46px;border-radius:50%;object-fit:cover;display:block}
+.presence{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#747f8d;border:3px solid #3a3a3d}
+.presence.online{background:#3ba55d}.presence.idle{background:#faa61a}.presence.dnd{background:#ed4245}
+.dc .txt{flex:1;min-width:0}
+.dc b{display:block;font-size:14px;font-weight:600}
+.dc small{display:block;font-size:12px;color:var(--muted)}
+.dc a{
+  display:inline-block;margin-top:4px;padding:2px 10px;border-radius:8px;background:#1f9d55;
+  color:#fff;font-size:11px;font-weight:600;text-decoration:none;
+}
+
+.icons{display:flex;justify-content:center;gap:16px;margin:16px 0 14px}
+.icons a{width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--c);transition:transform .15s}
+.icons a:hover{transform:scale(1.15)}
+.icons svg{width:28px;height:28px;filter:drop-shadow(0 0 8px var(--c))}
+
+.stats{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats span+span{padding-left:14px;border-left:1px solid var(--edge)}
+.mail{display:block;text-align:center;margin-top:10px;font-size:12px;color:var(--muted)}
+
+.music{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px}
+.cover{width:56px;height:56px;border-radius:14px;background:#000;object-fit:cover;flex-shrink:0}
+.mid{flex:1;min-width:0}
+.title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:4px}
+.seek{
+  -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:4px;border-radius:2px;cursor:pointer;
+  background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.25) var(--p,0%));
+}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:#fff;border:0}
+.seek::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:0}
+.play{width:42px;height:42px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center}
+.play svg{width:18px;height:18px;fill:currentColor}
+.play .i-pause,.play[aria-pressed="true"] .i-play{display:none}
+.play[aria-pressed="true"] .i-pause{display:block}
+
+.ripple{position:fixed;z-index:9999;width:10px;height:10px;border-radius:50%;border:2px solid #fff;pointer-events:none;animation:ripple .5s ease-out forwards}
+@keyframes ripple{from{transform:translate(-50%,-50%) scale(0);opacity:1}to{transform:translate(-50%,-50%) scale(8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.on .card,.on .music,.on .top{animation:none}.gate{transition:none}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<button class="gate" id="gate">click to enter</button>
+
+<main class="stage" id="stage">
+  <div class="top">
+    <button class="glass round" id="mute" aria-pressed="false" aria-label="Tắt tiếng">
+      <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    </button>
+    <button class="glass round" id="like" aria-pressed="false" aria-label="Thích">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>
+    </button>
+  </div>
+
+  <section class="glass card">
+    <img class="avatar" src="https://avatars.githubusercontent.com/u/256741950?v=4" alt="Ảnh đại diện của kame"/>
+    <h1 class="name">kame</h1>
+    <p class="role">User • Pham Ngoc Son</p>
+    <p class="bio">nothing to read here.</p>
+
+    <div class="dc">
+      <div class="pic">
+        <img id="dcAvatar" src="https://avatars.githubusercontent.com/u/256741950?v=4" alt=""/>
+        <span class="presence" id="presence"></span>
+      </div>
+      <div class="txt">
+        <b>daisuhaohan.vn</b>
+        <small id="status" aria-live="polite">Đang tải trạng thái</small>
+        <a href="https://discord.com/users/1216226389582282842" target="_blank" rel="noopener">Xem hồ sơ</a>
+      </div>
+    </div>
+
+    <nav class="icons" aria-label="Mạng xã hội">
+      <a style="--c:#fff" href="https://www.tiktok.com/@itzmekamengocson" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 1 0 6.33 6.34V8.69a8.28 8.28 0 0 0 4.84 1.56V6.79a4.85 4.85 0 0 1-1.07-.1z"/></svg></a>
+      <a style="--c:#1877f2" href="https://www.facebook.com/k4mengxcsxn" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      <a style="--c:#ff4fa3" href="https://www.instagram.com/k4mengxcsxn_" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor"/></svg></a>
+      <a style="--c:#fff" href="https://github.com/k4mengxcsxn" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
+      <a style="--c:#5865f2" href="https://discord.com/users/1216226389582282842" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.053a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg></a>
+    </nav>
+
+    <p class="stats"><span>Việt Nam</span><span id="clock"></span><span id="views" hidden></span><span id="likes" hidden></span></p>
+    <a class="mail" href="mailto:kame.ngocson2101@gmail.com">kame.ngocson2101@gmail.com</a>
+  </section>
+
+  <section class="glass music">
+    <img class="cover" id="cover" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="/>
+    <div class="mid">
+      <div class="title" id="title">Đang tải nhạc</div>
+      <div class="bar">
+        <span id="cur">0:00</span>
+        <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="Tua nhạc"/>
+        <span id="tot">0:00</span>
+      </div>
+    </div>
+    <button class="play" id="play" aria-pressed="false" aria-label="Phát nhạc">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+  </section>
+</main>
+
+<iframe id="scFrame" title="Trình phát nhạc" style="position:fixed;bottom:-9999px;left:-9999px;width:1px;height:1px;pointer-events:none" allow="autoplay"
+  src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/duongphuc1909/ngay-anh-roi-paris-homesick&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false"></iframe>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* Music */
+let scw=null,ready=false,want=false,dur=0,muted=false;
+const play=$('play');
+function setPlaying(on){play.setAttribute('aria-pressed',on);play.setAttribute('aria-label',on?'Tạm dừng nhạc':'Phát nhạc')}
+function initSC(){
+  if(scw||!window.SC)return;
+  scw=SC.Widget($('scFrame'));
+  scw.bind(SC.Widget.Events.READY,()=>{
+    ready=true;scw.setVolume(muted?0:60);
+    scw.getDuration(d=>{dur=d;$('tot').textContent=fmt(d)});
+    scw.getCurrentSound(s=>{
+      if(!s)return;
+      $('title').textContent=s.title;
+      if(s.artwork_url)$('cover').src=s.artwork_url.replace('-large','-t200x200');
+    });
+    if(want)scw.play();
+  });
+  scw.bind(SC.Widget.Events.PLAY,()=>setPlaying(true));
+  scw.bind(SC.Widget.Events.PAUSE,()=>setPlaying(false));
+  scw.bind(SC.Widget.Events.FINISH,()=>setPlaying(false));
+  scw.bind(SC.Widget.Events.PLAY_PROGRESS,e=>{
+    const v=e.relativePosition*1000;
+    $('seek').value=v;$('seek').style.setProperty('--p',v/10+'%');
+    $('cur').textContent=fmt(e.currentPosition);
+  });
+}
+addEventListener('load',initSC);
+play.addEventListener('click',()=>{
+  initSC();if(!scw)return;
+  if(!ready){want=!want;setPlaying(want);return}
+  scw.isPaused(p=>p?scw.play():scw.pause());
+});
+$('seek').addEventListener('input',e=>{
+  e.target.style.setProperty('--p',e.target.value/10+'%');
+  if(ready&&dur)scw.seekTo(e.target.value/1000*dur);
+});
+$('mute').addEventListener('click',e=>{
+  muted=!muted;e.currentTarget.setAttribute('aria-pressed',muted);
+  if(ready)scw.setVolume(muted?0:60);
+});
+
+/* Bộ đếm realtime (countapi.mileshilliard.com): lượt xem + lượt thích */
+const CA='https://countapi.mileshilliard.com/api/v1',KEY='kame-k4mengxcsxn';
+const num=n=>Number(n).toLocaleString('vi-VN');
+async function ca(op,k){
+  try{const j=await(await fetch(`${CA}/${op}/${KEY}-${k}`)).json();return j&&j.value!=null?j.value:null}
+  catch(e){return null}
+}
+(async()=>{
+  let seen=false;try{seen=sessionStorage.getItem('v')==='1'}catch(e){}
+  const v=await ca(seen?'get':'hit','views');
+  if(v===null)return;
+  try{sessionStorage.setItem('v','1')}catch(e){}
+  $('views').textContent=num(v)+' lượt xem';$('views').hidden=false;
+})();
+const like=$('like');
+function showLikes(v){$('likes').textContent='♥ '+num(v);$('likes').hidden=false}
+try{if(localStorage.getItem('liked')==='1')like.setAttribute('aria-pressed','true')}catch(e){}
+ca('get','likes').then(v=>showLikes(v===null?0:v));
+like.addEventListener('click',async()=>{
+  if(like.getAttribute('aria-pressed')==='true')return; /* thích một lần, không bỏ thích */
+  like.setAttribute('aria-pressed','true');
+  try{localStorage.setItem('liked','1')}catch(e){}
+  const v=await ca('hit','likes');
+  if(v!==null)showLikes(v);
+});
+
+/* Enter */
+function enter(){
+  $('gate').classList.add('gone');$('stage').classList.add('on');
+  initSC();want=true;setPlaying(true);
+  if(ready)scw.play();
+}
+$('gate').addEventListener('click',enter);
+
+/* Ripple */
+if(!reduceMotion)document.addEventListener('click',e=>{
+  const r=document.createElement('div');r.className='ripple';
+  r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';
+  document.body.appendChild(r);setTimeout(()=>r.remove(),500);
+});
+
+/* Clock */
+const p2=n=>String(n).padStart(2,'0');
+function tick(){const d=new Date();$('clock').textContent=`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`}
+tick();setInterval(tick,1000);
+
+/* GoatCounter: thống kê chi tiết trong dashboard */
+const GC_CODE='k4mengxcsxn';
+const g=document.createElement('script');
+g.async=true;g.src='https://gc.zgo.at/count.js';
+g.dataset.goatcounter=`https://${GC_CODE}.goatcounter.com/count`;
+document.head.appendChild(g);
+
+/* Discord (Lanyard) */
+const ID='1216226389582282842';
+const LABELS={online:'Đang online',idle:'Đang vắng mặt',dnd:'Đừng làm phiền',offline:'Offline'};
+function setStatus(d){
+  const u=d&&d.discord_user;
+  if(u&&u.avatar)$('dcAvatar').src=`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith('a_')?'gif':'png'}?size=128`;
+  const s=LABELS[d&&d.discord_status]?d.discord_status:'offline';
+  $('presence').className='presence '+s;
+  let t=LABELS[s];
+  const a=d&&d.activities&&d.activities.find(x=>x.type===0||x.type===2);
+  if(a)t+=a.type===2?`, đang nghe ${a.name}`:`, đang chơi ${a.name}`;
+  $('status').textContent=t;
+}
+async function fetchPresence(){
+  try{const j=await(await fetch('https://api.lanyard.rest/v1/users/'+ID)).json();setStatus(j.success?j.data:null)}
+  catch(e){setStatus(null)}
+}
+let wsOpen=false;
+function connectWS(){
+  let hb;const ws=new WebSocket('wss://api.lanyard.rest/socket');
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.op===1){wsOpen=true;hb=setInterval(()=>ws.send(JSON.stringify({op:3})),m.d.heartbeat_interval);ws.send(JSON.stringify({op:2,d:{subscribe_to_id:ID}}))}
+    else if(m.op===0&&m.d&&m.d.discord_status)setStatus(m.d);
+  };
+  ws.onclose=()=>{wsOpen=false;clearInterval(hb);setTimeout(connectWS,5000)};
+  ws.onerror=()=>ws.close();
+}
+fetchPresence();connectWS();setInterval(()=>{if(!wsOpen)fetchPresence()},30000);
+</script>
+</body>
+</html>
